@@ -1,0 +1,21 @@
+# import pymupdf
+
+# doc = pymupdf.open("samples/resumes/resume.pdf")
+
+# # What: Opens a PDF and returns a Document object.
+
+# # Why: It provides access to the individual pages, metadata and other internal document information.
+
+# len(doc) # Returns the number of pages in the document.
+
+# page = doc[0] # Returns the first page of the document.
+
+# text = page.get_text() # Returns the text of the page.
+
+# doc.close() # Closes the document.
+
+
+# with pymupdf.open("samples/resumes/resume.pdf") as doc:
+#     for page in doc:
+#         print(page.get_text())
+#         break
