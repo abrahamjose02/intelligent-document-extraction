@@ -14,8 +14,17 @@
 
 # doc.close() # Closes the document.
 
+import pymupdf
 
-# with pymupdf.open("samples/resumes/resume.pdf") as doc:
-#     for page in doc:
-#         print(page.get_text())
-#         break
+with pymupdf.open("samples/resumes/resume.pdf") as doc:
+    for page in doc:
+        print(page.get_text())
+        ocr_textpage = page.get_textpage_ocr(
+            language="eng",
+            dpi=300,
+            full=True,
+            tessdata="/opt/homebrew/share/tessdata"
+        )
+
+        page.get_text(textpage=ocr_textpage)
+

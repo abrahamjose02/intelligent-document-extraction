@@ -1,5 +1,12 @@
-from src.pdf_extractor import extract_pdf_text
+from src.document_extractor import extract_document
 
-extracted_text = extract_pdf_text("samples/resumes/resume.pdf")
+file_path = "samples/resumes/resume_mixed.pdf"
 
-print(extracted_text)
+if __name__ == "__main__":
+    result = extract_document(file_path)
+
+    for value in result:
+        print(f"Page : {value['page_number']}")
+        print(f"Character_Count : {value['character_count']}")
+        print(f"Extraction_Method : {value['extraction_method']}")
+        print()
