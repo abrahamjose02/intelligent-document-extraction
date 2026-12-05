@@ -14,17 +14,35 @@
 
 # doc.close() # Closes the document.
 
-import pymupdf
+# import pymupdf
 
-with pymupdf.open("samples/resumes/resume.pdf") as doc:
-    for page in doc:
-        print(page.get_text())
-        ocr_textpage = page.get_textpage_ocr(
-            language="eng",
-            dpi=300,
-            full=True,
-            tessdata="/opt/homebrew/share/tessdata"
-        )
+# with pymupdf.open("samples/resumes/resume.pdf") as doc:
+#     for page in doc:
+#         print(page.get_text())
+#         ocr_textpage = page.get_textpage_ocr(
+#             language="eng",
+#             dpi=300,
+#             full=True,
+#             tessdata="/opt/homebrew/share/tessdata"
+#         )
 
-        page.get_text(textpage=ocr_textpage)
+#         page.get_text(textpage=ocr_textpage)
 
+
+type ExtractionMethod = "native" | "ocr";
+
+from typing import Literal
+
+ExtractionMethod = Literal["native","ocr"]
+
+from pydantic import BaseModel
+from typing import Literal
+
+class Product(BaseModel):
+    name: str
+    status: Literal["available", "unavailable"]
+
+
+error:string | null
+
+error : str | None = None
