@@ -10,7 +10,7 @@ class PageExtractionResult(BaseModel):
     character_count:int = Field(default=0,ge=0,strict=True)
     extraction_method:ExtractionMethod | None = None
     status:ExtractionStatus
-    error:str | None = Field(default=None)
+    error:str | None = None
 
 
 

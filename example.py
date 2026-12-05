@@ -29,20 +29,20 @@
 #         page.get_text(textpage=ocr_textpage)
 
 
-type ExtractionMethod = "native" | "ocr";
+# type ExtractionMethod = "native" | "ocr";
 
-from typing import Literal
+# from typing import Literal
 
-ExtractionMethod = Literal["native","ocr"]
+# ExtractionMethod = Literal["native","ocr"]
 
-from pydantic import BaseModel
-from typing import Literal
+# from pydantic import BaseModel
+# from typing import Literal
 
-class Product(BaseModel):
-    name: str
-    status: Literal["available", "unavailable"]
+# class Product(BaseModel):
+#     name: str
+#     status: Literal["available", "unavailable"]
 
 
-error:string | null
+# error:string | null
 
-error : str | None = None
+# error : str | None = None
