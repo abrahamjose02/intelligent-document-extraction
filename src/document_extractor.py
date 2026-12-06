@@ -50,7 +50,7 @@ def extract_document(
 
     successful_pages = sum(1 for page_result in result if page_result.status == "success")
     failed_pages = len(result) - successful_pages
-    
+
     document_status:DocumentExtractionStatus
     if document_error is not None or successful_pages == 0:
             document_status = "failed"
