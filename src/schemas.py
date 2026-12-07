@@ -24,3 +24,8 @@ class DocumentExtractionResult(BaseModel):
     failed_pages:int = Field(default=0,ge=0,strict=True)
     pages:list[PageExtractionResult] = Field(default_factory=list)
     error: str | None = None
+
+
+class DocumentEligibilityResult(BaseModel):
+    eligible:bool = Field(strict=True)
+    reasons:list[str] = Field(default_factory=list)
