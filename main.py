@@ -7,7 +7,7 @@ if __name__ == "__main__":
     result = extract_document(file_path)
 
     eligibility_result = validate_eligibility(result)
-    print(f"Eligible for LLM processing : ${eligibility_result.eligible}")
+    print(f"Eligible for LLM processing : {eligibility_result.eligible}")
     for reason in eligibility_result.reasons:
         print(f"Rejection Reason : {reason}")
 
