@@ -3,6 +3,9 @@ from src.schemas import PageExtractionResult,DocumentExtractionResult,Extraction
 
 from src.eligibility_validator import validate_eligibility
 
+from src.quality_assessor import assess_text_quality
+from src.schemas import TextQualityPolicy
+
 @pytest.fixture
 def page_factory():
 
@@ -203,3 +206,54 @@ def test_document_rejections(
 
     assert result.eligible is False
     assert result.reasons == expected_reasons
+
+
+
+@pytest.mark.parametrize(
+    "text, expected_eligible",
+    [
+        (
+            "This is a valid document with sufficient text for extraction.",
+            True
+        ),
+        (
+            "@#$%" * 20,
+            False
+        )
+    ],
+    ids=[
+        "acceptable_page_quality",
+        "unacceptable_page_quality"
+    ]
+)
+def test_document_quality_eligibility(
+    page_factory,
+    document_factory,
+    text,
+    expected_eligible
+):
+    page = page_factory(text=text)
+
+    page.quality_assessment = assess_text_quality(
+        text,
+        TextQualityPolicy()
+    )
+
+    document = document_factory(
+        pages=[page],
+        status="success"
+    )
+
+    result = validate_eligibility(document)
+
+    assert result.eligible is expected_eligible
+
+    if expected_eligible:
+
+        assert result.reasons == []
+
+    else:
+
+        assert result.reasons == [
+            "Page 1: Alphanumeric ratio is below the minimum threshold"
+        ]

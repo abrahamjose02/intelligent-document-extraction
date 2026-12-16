@@ -3,6 +3,8 @@ import pymupdf
 
 import src.document_extractor as extractor
 from src.document_extractor import extract_document
+from src.schemas import TextQualityPolicy
+from src.eligibility_validator import validate_eligibility
 
 
 NATIVE_TEXT = (
@@ -253,3 +255,129 @@ def test_document_level_exception(monkeypatch):
 
     assert "Simulated document-level failure" in result.error
 
+
+@pytest.mark.parametrize(
+    "native_text, ocr_text, expected_method, expected_acceptable, expected_ocr_calls",
+    [
+        (
+            NATIVE_TEXT,
+            OCR_TEXT,
+            "native",
+            True,
+            0
+        ),
+        (
+            "Short text",
+            OCR_TEXT,
+            "ocr",
+            True,
+            1
+        ),
+        (
+            "@#$%" * 20,
+            OCR_TEXT,
+            "ocr",
+            True,
+            1
+        ),
+        (
+            "",
+            "@#$%" * 20,
+            "ocr",
+            False,
+            1
+        ),
+        (
+            "",
+            "",
+            "ocr",
+            False,
+            1
+        )
+    ],
+    ids=[
+        "acceptable_native_quality",
+        "insufficient_native_text",
+        "corrupted_native_quality",
+        "unacceptable_ocr_quality",
+        "empty_ocr_result"
+    ]
+)
+def test_quality_aware_fallback(
+    pdf_factory,
+    monkeypatch,
+    native_text,
+    ocr_text,
+    expected_method,
+    expected_acceptable,
+    expected_ocr_calls
+):
+    file_path = pdf_factory([native_text])
+
+    ocr_calls = []
+
+    def mock_ocr(page):
+        ocr_calls.append(page.number)
+        return ocr_text
+
+    monkeypatch.setattr(
+        extractor,
+        "extract_ocr_text",
+        mock_ocr
+    )
+
+    result = extract_document(file_path)
+
+    assert result.status == "success"
+    assert result.successful_pages == 1
+    assert len(ocr_calls) == expected_ocr_calls
+
+    page = result.pages[0]
+
+    assert page.extraction_method == expected_method
+
+    assert page.quality_assessment is not None
+
+    assert (
+        page.quality_assessment.acceptable
+        is expected_acceptable
+    )
+
+    eligibility = validate_eligibility(result)
+
+    assert eligibility.eligible is expected_acceptable
+
+
+def test_custom_extraction_quality_policy(
+    pdf_factory,
+    monkeypatch
+):
+    file_path = pdf_factory(
+        ["Short invoice text"]
+    )
+
+    def mock_ocr(page):
+        pytest.fail(
+            "OCR should not be called for acceptable native text"
+        )
+
+    monkeypatch.setattr(
+        extractor,
+        "extract_ocr_text",
+        mock_ocr
+    )
+
+    policy = TextQualityPolicy(
+        min_character_count=10
+    )
+
+    result = extract_document(
+        file_path,
+        quality_policy=policy
+    )
+
+    assert result.status == "success"
+
+    assert result.pages[0].extraction_method == "native"
+
+    assert result.pages[0].quality_assessment.acceptable is True
