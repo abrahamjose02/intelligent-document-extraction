@@ -1,37 +1,57 @@
 import pymupdf
 from src.ocr_extractor import extract_ocr_text
-from src.schemas import PageExtractionResult,DocumentExtractionResult,DocumentExtractionStatus
+from src.schemas import PageExtractionResult,DocumentExtractionResult,DocumentExtractionStatus,TextQualityPolicy
+from src.quality_assessor import assess_text_quality
 
 def extract_document(
         file_path:str,
-        min_characters:int=50
+        min_characters:int=50,
+        *,
+        quality_policy:TextQualityPolicy | None = None
 )-> DocumentExtractionResult:
     
     result:list[PageExtractionResult] = []
     total_pages:int = 0
     document_error:str | None = None
+    policy = (
+         quality_policy 
+         if quality_policy is not None
+         else TextQualityPolicy(min_character_count=min_characters)
+    )
     try:
         with pymupdf.open(file_path) as doc:
 
             total_pages = len(doc)
 
-            for page_number,page in enumerate(doc,start=1):
+            for page_index in range(total_pages):
+
+                page_number = page_index + 1
 
                 try:
+                    page = doc.load_page(page_index)
                     text = page.get_text()
                     extraction_method = "native"
 
-                    if len(text.strip()) < min_characters:
+                    quality_assessment = assess_text_quality(
+                         text,
+                         policy
+                    )
+
+                    if not quality_assessment.acceptable:
                         text = extract_ocr_text(page)
                         extraction_method = "ocr"
-                    character_count = len(text.strip())
+                        quality_assessment = assess_text_quality(
+                             text,
+                             policy
+                        )
 
                     page_result = PageExtractionResult(
                         page_number=page_number,
                         text=text,
-                        character_count=character_count,
+                        character_count=len(text.strip()),
                         status="success",
-                        extraction_method=extraction_method
+                        extraction_method=extraction_method,
+                        quality_assessment=quality_assessment
                     )
                     result.append(page_result)
 
